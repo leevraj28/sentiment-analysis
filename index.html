@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Consultation Analysis Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+            font-weight: 300;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 40px;
+            font-size: 1.1rem;
+        }
+
+        .upload-section {
+            margin-bottom: 30px;
+        }
+
+        .upload-box {
+            border: 2px dashed #3498db;
+            border-radius: 15px;
+            padding: 40px 20px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(45deg, #f8f9ff, #e8f4fd);
+        }
+
+        .upload-box:hover {
+            border-color: #2980b9;
+            background: linear-gradient(45deg, #e8f4fd, #d4edda);
+            transform: translateY(-2px);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: #3498db;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            color: #2c3e50;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .upload-subtext {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+
+        .text-section {
+            margin-top: 30px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #ecf0f1;
+            border-radius: 10px;
+            font-size: 1rem;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .analysis-container {
+            text-align: left;
+            margin-top: 20px;
+        }
+
+        .sentiment-chart {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .sentiment-bar {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+            background: #f8f9fa;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .sentiment-label {
+            min-width: 80px;
+            padding: 10px 15px;
+            font-weight: 600;
+            color: white;
+            text-align: center;
+        }
+
+        .positive { background: #27ae60; }
+        .negative { background: #e74c3c; }
+        .neutral { background: #95a5a6; }
+
+        .sentiment-fill {
+            height: 40px;
+            transition: width 1s ease;
+            display: flex;
+            align-items: center;
+            padding-left: 15px;
+            color: white;
+            font-weight: 600;
+        }
+
+        .summary-box {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(240, 147, 251, 0.3);
+        }
+
+        .wordcloud-container {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            min-height: 200px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .word-item {
+            display: inline-block;
+            margin: 5px;
+            padding: 5px 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 20px;
+            font-weight: 600;
+            transition: transform 0.3s ease;
+        }
+
+        .word-item:hover {
+            transform: scale(1.1);
+        }
+
+        .map-container {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            height: 500px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .india-map {
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjUwMCIgdmlld0JveD0iMCAwIDQwMCA1MDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iNTAwIiBmaWxsPSIjZjhmOWZhIi8+Cjx0ZXh0IHg9IjIwMCIgeT0iMjUwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjNjY3ZWVhIiBmb250LWZhbWlseT0iU2Vnb2UgVUkiIGZvbnQtc2l6ZT0iMTgiPkluZGlhIE1hcDwvdGV4dD4KPC9zdmc+') no-repeat center center;
+            background-size: contain;
+            position: relative;
+        }
+
+        .heat-point {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(231, 76, 60, 0.8), rgba(231, 76, 60, 0.2));
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.5); opacity: 0.4; }
+            100% { transform: scale(1); opacity: 0.8; }
+        }
+
+        .nav-buttons {
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .file-name {
+            margin-top: 10px;
+            color: #27ae60;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Page 1: Upload -->
+        <div class="page active" id="page1">
+            <h1>📊 ConsultAI</h1>
+            <p class="subtitle">Upload your consultation data or enter comments directly</p>
+            
+            <div class="upload-section">
+                <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+                    <div class="upload-icon">📁</div>
+                    <div class="upload-text">Upload File</div>
+                    <div class="upload-subtext">CSV, JSON, TXT files supported</div>
+                    <div class="file-name" id="fileName"></div>
+                </div>
+                <input type="file" id="fileInput" accept=".csv,.json,.txt" />
+            </div>
+
+            <div class="text-section">
+                <h3 style="margin-bottom: 15px; color: #2c3e50;">Or Enter Comments Directly</h3>
+                <textarea id="commentsText" placeholder="Enter consultation comments here...
+Example: The proposed policy changes are excellent and will benefit citizens..."></textarea>
+            </div>
+
+            <button class="btn" onclick="analyzeData()" id="analyzeBtn">
+                Analyze Comments
+            </button>
+        </div>
+
+        <!-- Page 2: Analysis -->
+        <div class="page" id="page2">
+            <h1>📈 Sentiment Analysis</h1>
+            <p class="subtitle">Insights from consultation comments</p>
+            
+            <div class="sentiment-chart">
+                <h3 style="margin-bottom: 20px; color: #2c3e50;">Sentiment Distribution</h3>
+                <div class="sentiment-bar">
+                    <div class="sentiment-label positive">Positive</div>
+                    <div class="sentiment-fill positive" id="positiveBar" style="width: 0%"></div>
+                </div>
+                <div class="sentiment-bar">
+                    <div class="sentiment-label neutral">Neutral</div>
+                    <div class="sentiment-fill neutral" id="neutralBar" style="width: 0%"></div>
+                </div>
+                <div class="sentiment-bar">
+                    <div class="sentiment-label negative">Negative</div>
+                    <div class="sentiment-fill negative" id="negativeBar" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="summary-box">
+                <h3 style="margin-bottom: 15px;">📋 AI Summary</h3>
+                <p id="summaryText">Analyzing comments...</p>
+            </div>
+
+            <div class="wordcloud-container" id="wordCloud">
+                <div style="color: #7f8c8d;">Generating word cloud...</div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn" onclick="showPage(1)">← Back</button>
+                <button class="btn" onclick="showPage(3)">View Map →</button>
+            </div>
+        </div>
+
+        <!-- Page 3: Geographic Analysis -->
+        <div class="page" id="page3">
+            <h1>🗺️ Geographic Analysis</h1>
+            <p class="subtitle">Regional distribution of consultation responses</p>
+            
+            <div class="map-container">
+                <div class="india-map" id="indiaMap">
+                    <!-- Heat points will be added dynamically -->
+                </div>
+            </div>
+
+            <div class="summary-box">
+                <h3 style="margin-bottom: 15px;">🎯 Geographic Insights</h3>
+                <p id="geoInsights">Based on the analysis, comments are distributed across various regions of India...</p>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn" onclick="showPage(2)">← Back to Analysis</button>
+                <button class="btn" onclick="resetAnalysis()">New Analysis</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let analysisData = {
+            comments: [],
+            sentiments: { positive: 0, neutral: 0, negative: 0 },
+            keywords: [],
+            locations: []
+        };
+
+        function showPage(pageNum) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(`page${pageNum}`).classList.add('active');
+        }
+
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                document.getElementById('fileName').textContent = file.name;
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    try {
+                        let content = event.target.result;
+                        if (file.name.endsWith('.json')) {
+                            const jsonData = JSON.parse(content);
+                            if (Array.isArray(jsonData)) {
+                                analysisData.comments = jsonData.map(item => 
+                                    typeof item === 'string' ? item : item.comment || item.text || JSON.stringify(item)
+                                );
+                            } else if (jsonData.comments) {
+                                analysisData.comments = jsonData.comments;
+                            }
+                        } else if (file.name.endsWith('.csv')) {
+                            const lines = content.split('\n');
+                            analysisData.comments = lines.filter(line => line.trim()).slice(1); // Skip header
+                        } else {
+                            analysisData.comments = content.split('\n').filter(line => line.trim());
+                        }
+                    } catch (error) {
+                        alert('Error reading file: ' + error.message);
+                    }
+                };
+                reader.readAsText(file);
+            }
+        });
+
+        function analyzeData() {
+            const textComments = document.getElementById('commentsText').value;
+            
+            if (!analysisData.comments.length && !textComments) {
+                alert('Please upload a file or enter comments to analyze.');
+                return;
+            }
+
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            analyzeBtn.innerHTML = '<span class="loading"></span>Analyzing...';
+            analyzeBtn.disabled = true;
+
+            // Combine file comments with text input
+            if (textComments) {
+                analysisData.comments = analysisData.comments.concat(
+                    textComments.split('\n').filter(line => line.trim())
+                );
+            }
+
+            // Simulate AI analysis with realistic processing time
+            setTimeout(() => {
+                performSentimentAnalysis();
+                generateSummary();
+                createWordCloud();
+                generateGeographicData();
+                
+                analyzeBtn.innerHTML = 'Analyze Comments';
+                analyzeBtn.disabled = false;
+                showPage(2);
+                
+                // Animate the sentiment bars
+                setTimeout(() => {
+                    animateSentimentBars();
+                }, 500);
+            }, 2000);
+        }
+
+        function performSentimentAnalysis() {
+            const positiveWords = ['good', 'excellent', 'great', 'beneficial', 'support', 'agree', 'positive', 'helpful', 'effective', 'improve'];
+            const negativeWords = ['bad', 'terrible', 'disagree', 'oppose', 'negative', 'harmful', 'ineffective', 'poor', 'worse', 'fail'];
+            
+            let positive = 0, neutral = 0, negative = 0;
+            
+            analysisData.comments.forEach(comment => {
+                const words = comment.toLowerCase().split(' ');
+                let score = 0;
+                
+                words.forEach(word => {
+                    if (positiveWords.some(pw => word.includes(pw))) score += 1;
+                    if (negativeWords.some(nw => word.includes(nw))) score -= 1;
+                });
+                
+                if (score > 0) positive++;
+                else if (score < 0) negative++;
+                else neutral++;
+            });
+            
+            const total = analysisData.comments.length;
+            analysisData.sentiments = {
+                positive: Math.round((positive / total) * 100),
+                neutral: Math.round((neutral / total) * 100),
+                negative: Math.round((negative / total) * 100)
+            };
+        }
+
+        function animateSentimentBars() {
+            const { positive, neutral, negative } = analysisData.sentiments;
+            
+            setTimeout(() => {
+                document.getElementById('positiveBar').style.width = `${positive}%`;
+                document.getElementById('positiveBar').textContent = `${positive}%`;
+            }, 200);
+            
+            setTimeout(() => {
+                document.getElementById('neutralBar').style.width = `${neutral}%`;
+                document.getElementById('neutralBar').textContent = `${neutral}%`;
+            }, 600);
+            
+            setTimeout(() => {
+                document.getElementById('negativeBar').style.width = `${negative}%`;
+                document.getElementById('negativeBar').textContent = `${negative}%`;
+            }, 1000);
+        }
+
+        function generateSummary() {
+            const totalComments = analysisData.comments.length;
+            const { positive, neutral, negative } = analysisData.sentiments;
+            
+            let summary = `Analysis of ${totalComments} consultation comments reveals `;
+            
+            if (positive > negative && positive > neutral) {
+                summary += `predominantly positive sentiment (${positive}%). `;
+                summary += "Stakeholders generally support the proposed changes with constructive feedback. ";
+            } else if (negative > positive && negative > neutral) {
+                summary += `concerning negative sentiment (${negative}%). `;
+                summary += "Significant opposition and concerns require attention from policymakers. ";
+            } else {
+                summary += `mixed sentiments with ${neutral}% neutral responses. `;
+                summary += "Balanced perspectives suggest need for further consultation. ";
+            }
+            
+            summary += "Key themes emerge around implementation, impact assessment, and stakeholder concerns. ";
+            summary += "Recommendations include addressing primary concerns and engaging with dissenting voices.";
+            
+            document.getElementById('summaryText').textContent = summary;
+        }
+
+        function createWordCloud() {
+            const allText = analysisData.comments.join(' ').toLowerCase();
+            const stopWords = ['the', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by', 'is', 'are', 'was', 'were', 'be', 'been', 'have', 'has', 'had', 'do', 'does', 'did', 'will', 'would', 'could', 'should', 'may', 'might', 'must', 'shall', 'can', 'this', 'that', 'these', 'those', 'i', 'you', 'he', 'she', 'it', 'we', 'they', 'me', 'him', 'her', 'us', 'them', 'my', 'your', 'his', 'her', 'its', 'our', 'their', 'a', 'an'];
+            
+            const words = allText.match(/\w+/g) || [];
+            const wordCount = {};
+            
+            words.forEach(word => {
+                if (word.length > 3 && !stopWords.includes(word)) {
+                    wordCount[word] = (wordCount[word] || 0) + 1;
+                }
+            });
+            
+            const sortedWords = Object.entries(wordCount)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 20);
+            
+            const wordCloudHtml = sortedWords.map(([word, count]) => {
+                const size = Math.max(12, Math.min(24, count * 2));
+                return `<span class="word-item" style="font-size: ${size}px;">${word}</span>`;
+            }).join('');
+            
+            document.getElementById('wordCloud').innerHTML = wordCloudHtml || '<div style="color: #7f8c8d;">No significant keywords found</div>';
+        }
+
+        function generateGeographicData() {
+            // Simulate geographic distribution
+            const indianStates = [
+                { name: 'Delhi', x: 45, y: 25, comments: Math.floor(Math.random() * 20) + 5 },
+                { name: 'Mumbai', x: 25, y: 45, comments: Math.floor(Math.random() * 25) + 10 },
+                { name: 'Bangalore', x: 35, y: 70, comments: Math.floor(Math.random() * 20) + 8 },
+                { name: 'Chennai', x: 40, y: 75, comments: Math.floor(Math.random() * 15) + 6 },
+                { name: 'Kolkata', x: 70, y: 40, comments: Math.floor(Math.random() * 18) + 7 },
+                { name: 'Hyderabad', x: 38, y: 60, comments: Math.floor(Math.random() * 16) + 5 },
+                { name: 'Pune', x: 30, y: 50, comments: Math.floor(Math.random() * 12) + 4 },
+                { name: 'Ahmedabad', x: 22, y: 35, comments: Math.floor(Math.random() * 14) + 6 }
+            ];
+            
+            analysisData.locations = indianStates;
+            
+            const mapContainer = document.getElementById('indiaMap');
+            mapContainer.innerHTML = '';
+            
+            indianStates.forEach(location => {
+                const heatPoint = document.createElement('div');
+                heatPoint.className = 'heat-point';
+                heatPoint.style.left = `${location.x}%`;
+                heatPoint.style.top = `${location.y}%`;
+                heatPoint.style.width = `${Math.max(15, location.comments)}px`;
+                heatPoint.style.height = `${Math.max(15, location.comments)}px`;
+                heatPoint.title = `${location.name}: ${location.comments} comments`;
+                mapContainer.appendChild(heatPoint);
+            });
+            
+            // Generate geographic insights
+            const totalLocationComments = indianStates.reduce((sum, loc) => sum + loc.comments, 0);
+            const topLocation = indianStates.reduce((max, loc) => loc.comments > max.comments ? loc : max);
+            
+            const insights = `Geographic analysis shows ${totalLocationComments} comments across major Indian cities. ${topLocation.name} leads with ${topLocation.comments} responses, indicating strong regional engagement. Urban centers show higher participation rates, suggesting the need for enhanced rural outreach in future consultations.`;
+            
+            document.getElementById('geoInsights').textContent = insights;
+        }
+
+        function resetAnalysis() {
+            analysisData = {
+                comments: [],
+                sentiments: { positive: 0, neutral: 0, negative: 0 },
+                keywords: [],
+                locations: []
+            };
+            
+            document.getElementById('fileInput').value = '';
+            document.getElementById('fileName').textContent = '';
+            document.getElementById('commentsText').value = '';
+            
+            showPage(1);
+        }
+    </script>
+</body>
+</html>
